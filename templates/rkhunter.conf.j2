@@ -1,0 +1,34 @@
+# {{ ansible_managed }}
+# /etc/rkhunter.conf — managed by hardening role
+
+INSTALLDIR=/usr
+SCRIPTDIR=/usr/share/rkhunter/scripts
+TMPDIR=/var/lib/rkhunter/tmp
+DBDIR=/var/lib/rkhunter/db
+
+UPDATE_MIRRORS=1
+MIRRORS_MODE=0
+WEB_CMD=""
+PKGMGR=DPKG
+UPDATE_LANG="en"
+LOGFILE=/var/log/rkhunter.log
+APPEND_LOG=0
+COPY_LOG_ON_ERROR=0
+COLOR_SET2=0
+AUTO_X_DETECT=1
+SCRIPTWHITELIST=/usr/bin/egrep
+SCRIPTWHITELIST=/usr/bin/fgrep
+SCRIPTWHITELIST=/usr/bin/which
+SCRIPTWHITELIST=/usr/bin/ldd
+SCRIPTWHITELIST=/usr/sbin/adduser
+ALLOWHIDDENDIR=/dev/.udev
+ALLOWHIDDENDIR=/dev/.static
+ALLOWHIDDENDIR=/dev/.initramfs
+ALLOWHIDDENFILE=/dev/.blkid.tab
+ALLOWHIDDENFILE=/dev/.blkid.tab.old
+RTKT_FILE_WHITELIST=""
+RTKT_DIR_WHITELIST=""
+ALLOW_SSH_ROOT_USER=no
+ALLOW_SSH_PROT_V1=0
+ENABLE_TESTS="ALL"
+DISABLE_TESTS="suspscan hidden_ports hidden_procs deleted_files packet_cap_apps apps"

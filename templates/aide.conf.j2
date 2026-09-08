@@ -1,0 +1,44 @@
+# {{ ansible_managed }}
+# /etc/aide/aide.conf — managed by hardening role
+
+# Database locations
+database_in=file:/var/lib/aide/aide.db
+database_out=file:/var/lib/aide/aide.db.new
+database_new=file:/var/lib/aide/aide.db.new
+
+# Report settings
+report_url=stdout
+verbose=5
+
+# Define check groups
+Binlib = p+i+n+u+g+s+b+m+c+sha256
+ConfFiles = p+i+n+u+g+s+b+m+c+sha256
+Logs = p+ftype
+DataOnly = p+n+u+g+s+sha256
+
+# Critical system binaries
+/usr/sbin Binlib
+/usr/bin Binlib
+/sbin Binlib
+/bin Binlib
+/usr/lib Binlib
+
+# Configuration files
+/etc ConfFiles
+
+# Boot files
+/boot Binlib
+
+# Log files (only check permissions and type)
+/var/log Logs
+
+# Exclusions
+!/var/log/.*
+!/etc/mtab
+!/etc/prelink.cache
+!/var/lib/aide/.*
+!/var/cache/.*
+!/proc
+!/sys
+!/run
+!/tmp

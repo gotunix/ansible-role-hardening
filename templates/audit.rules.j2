@@ -1,0 +1,53 @@
+# {{ ansible_managed }}
+# Baseline audit rules — managed by hardening role
+
+# Clear existing rules
+-D
+
+# Set buffer size
+-b {{ hardening_auditd_buffer_size }}
+
+# Set failure mode
+-f {{ hardening_auditd_failure_mode }}
+
+# ---- Identity / authentication ----
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/sudoers -p wa -k identity
+-w /etc/sudoers.d/ -p wa -k identity
+
+# ---- Login / logout events ----
+-w /var/log/faillog -p wa -k logins
+-w /var/log/lastlog -p wa -k logins
+-w /var/log/wtmp -p wa -k logins
+-w /var/log/btmp -p wa -k logins
+
+# ---- Network configuration ----
+-w /etc/hosts -p wa -k network
+-w /etc/hostname -p wa -k network
+-w /etc/resolv.conf -p wa -k network
+-a always,exit -F arch=b64 -S sethostname -S setdomainname -k network
+
+# ---- System time changes ----
+-a always,exit -F arch=b64 -S adjtimex -S settimeofday -k time-change
+-w /etc/localtime -p wa -k time-change
+
+# ---- Kernel module loading ----
+-w /sbin/insmod -p x -k modules
+-w /sbin/rmmod -p x -k modules
+-w /sbin/modprobe -p x -k modules
+-a always,exit -F arch=b64 -S init_module -S delete_module -k modules
+
+# ---- SSH configuration ----
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+
+# ---- Cron and scheduled tasks ----
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+
+# Make rules immutable (requires reboot to change)
+-e 2

@@ -1,0 +1,29 @@
+---
+# Install and configure rkhunter (rootkit scanner)
+
+- name: Install rkhunter
+  ansible.builtin.package:
+    name: rkhunter
+    state: present
+
+- name: Configure rkhunter
+  ansible.builtin.template:
+    src: rkhunter.conf.j2
+    dest: /etc/rkhunter.conf
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Update rkhunter file properties database
+  ansible.builtin.command:
+    cmd: rkhunter --propupd
+  changed_when: true
+
+- name: Deploy rkhunter cron job
+  ansible.builtin.cron:
+    name: "rkhunter daily scan"
+    job: "/usr/bin/rkhunter --check --skip-keypress --quiet --report-warnings-only"
+    user: root
+    hour: "{{ hardening_rkhunter_cron_hour }}"
+    minute: "{{ hardening_rkhunter_cron_minute }}"
+    state: present

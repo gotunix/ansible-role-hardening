@@ -1,0 +1,29 @@
+---
+# Configure logrotate for auditd and system logs
+
+- name: Install logrotate
+  ansible.builtin.package:
+    name: logrotate
+    state: present
+
+- name: Deploy auditd logrotate config
+  ansible.builtin.template:
+    src: logrotate-auditd.j2
+    dest: /etc/logrotate.d/audit
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy system logs logrotate config
+  ansible.builtin.template:
+    src: logrotate-syslog.j2
+    dest: /etc/logrotate.d/syslog-hardening
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Ensure logrotate timer is enabled
+  ansible.builtin.systemd:
+    name: logrotate.timer
+    enabled: true
+    state: started

@@ -1,0 +1,17 @@
+---
+# Restrict core dumps
+
+- name: Restrict core dumps via limits.conf
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    regexp: '^\*\s+hard\s+core'
+    line: "* hard core 0"
+    state: present
+
+- name: Disable SUID core dumps via sysctl
+  ansible.posix.sysctl:
+    name: fs.suid_dumpable
+    value: "0"
+    sysctl_set: true
+    state: present
+    reload: true

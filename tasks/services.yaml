@@ -1,0 +1,15 @@
+---
+# Disable unnecessary services
+
+- name: Gather running services
+  ansible.builtin.service_facts:
+
+- name: Stop and disable unnecessary services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+    masked: true
+  loop: "{{ hardening_disabled_services }}"
+  when: item + '.service' in ansible_facts.services or item in ansible_facts.services
+  failed_when: false

@@ -1,0 +1,35 @@
+---
+# Install and configure AIDE (file integrity monitoring)
+
+- name: Install AIDE
+  ansible.builtin.package:
+    name:
+      - aide
+      - aide-common
+    state: present
+
+- name: Check if AIDE database exists
+  ansible.builtin.stat:
+    path: /var/lib/aide/aide.db
+  register: hardening_aide_db
+
+- name: Initialize AIDE database
+  ansible.builtin.shell: |
+    aide --init --config /etc/aide/aide.conf
+    cp -f /var/lib/aide/aide.db.new /var/lib/aide/aide.db
+  args:
+    creates: /var/lib/aide/aide.db
+  when: not hardening_aide_db.stat.exists
+  changed_when: true
+  failed_when: false
+  async: 600
+  poll: 15
+
+- name: Deploy AIDE cron job
+  ansible.builtin.cron:
+    name: "aide daily integrity check"
+    job: "/usr/bin/aide --check --config /etc/aide/aide.conf 2>&1 | /usr/bin/logger -t aide"
+    user: root
+    hour: "{{ hardening_aide_cron_hour }}"
+    minute: "{{ hardening_aide_cron_minute }}"
+    state: present

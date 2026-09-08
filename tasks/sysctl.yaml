@@ -1,0 +1,24 @@
+---
+# Kernel sysctl hardening
+
+- name: Purge old sysctl hardening settings from legacy /etc/sysctl.conf
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    sysctl_file: /etc/sysctl.conf
+    state: absent
+    reload: false
+  loop: "{{ hardening_sysctl_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Apply kernel hardening sysctl settings to /etc/sysctl.d/99-hardening.conf
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-hardening.conf
+    sysctl_set: true
+    state: present
+    reload: true
+  loop: "{{ hardening_sysctl_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

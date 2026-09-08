@@ -1,0 +1,18 @@
+---
+# Handlers for the hardening role
+
+- name: Restart auditd
+  ansible.builtin.service:
+    name: auditd
+    state: restarted
+
+- name: Reload auditd rules
+  ansible.builtin.command:
+    cmd: augenrules --load
+  changed_when: true
+
+- name: Restart logrotate timer
+  ansible.builtin.systemd:
+    name: logrotate.timer
+    state: restarted
+    enabled: true

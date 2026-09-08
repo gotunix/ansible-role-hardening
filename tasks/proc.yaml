@@ -1,0 +1,20 @@
+---
+# Remount /proc with hidepid to restrict process visibility
+
+- name: Remount /proc with hidepid={{ hardening_hidepid_value }}
+  ansible.posix.mount:
+    path: /proc
+    src: proc
+    fstype: proc
+    opts: "defaults,hidepid={{ hardening_hidepid_value }}{{ ',gid=' + hardening_hidepid_gid if hardening_hidepid_gid | length > 0 else '' }}"
+    state: mounted
+
+- name: Ensure /proc hidepid persists in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*proc\s+/proc'
+    line: >-
+      proc  /proc  proc
+      defaults,hidepid={{ hardening_hidepid_value }}{{ ',gid=' + hardening_hidepid_gid
+      if hardening_hidepid_gid | length > 0 else '' }}  0  0
+    state: present

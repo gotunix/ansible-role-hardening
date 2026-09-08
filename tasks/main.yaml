@@ -1,0 +1,65 @@
+---
+# hardening role — task orchestrator
+
+- name: Configure auditd
+  ansible.builtin.include_tasks: auditd.yaml
+  when: hardening_auditd_enabled
+  tags:
+    - hardening
+    - auditd
+
+- name: Harden /proc visibility
+  ansible.builtin.include_tasks: proc.yaml
+  when: hardening_hidepid_enabled
+  tags:
+    - hardening
+    - proc
+
+- name: Apply kernel sysctl hardening
+  ansible.builtin.include_tasks: sysctl.yaml
+  when: hardening_sysctl_enabled
+  tags:
+    - hardening
+    - sysctl
+
+- name: Configure unattended upgrades
+  ansible.builtin.include_tasks: unattended_upgrades.yaml
+  when: hardening_unattended_enabled
+  tags:
+    - hardening
+    - upgrades
+
+- name: Disable unnecessary services
+  ansible.builtin.include_tasks: services.yaml
+  when: hardening_services_enabled
+  tags:
+    - hardening
+    - services
+
+- name: Configure rkhunter
+  ansible.builtin.include_tasks: rkhunter.yaml
+  when: hardening_rkhunter_enabled
+  tags:
+    - hardening
+    - rkhunter
+
+- name: Configure AIDE
+  ansible.builtin.include_tasks: aide.yaml
+  when: hardening_aide_enabled
+  tags:
+    - hardening
+    - aide
+
+- name: Restrict core dumps
+  ansible.builtin.include_tasks: misc.yaml
+  when: hardening_coredump_enabled
+  tags:
+    - hardening
+    - coredump
+
+- name: Configure log rotation
+  ansible.builtin.include_tasks: logrotate.yaml
+  when: hardening_logrotate_enabled
+  tags:
+    - hardening
+    - logrotate

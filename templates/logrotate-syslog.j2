@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+# Logrotate config for system logs
+
+/var/log/syslog
+/var/log/kern.log
+/var/log/auth.log
+/var/log/daemon.log
+/var/log/user.log
+/var/log/messages
+/var/log/ufw.log
+/var/log/ufw/*.log
+{
+    {{ hardening_logrotate_syslog_frequency }}
+    rotate {{ hardening_logrotate_syslog_days }}
+    missingok
+    notifempty
+{% if hardening_logrotate_syslog_compress %}
+    compress
+    delaycompress
+{% endif %}
+    create 0640 root adm
+    sharedscripts
+    postrotate
+        /usr/lib/rsyslog/rsyslog-rotate 2>/dev/null || true
+        systemctl reload rsyslog 2>/dev/null || true
+    endscript
+}
